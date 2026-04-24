@@ -623,92 +623,164 @@ void FileManager::rename(const std::map<std::string,std::string>& p) {
 void FileManager::copy(const std::map<std::string,std::string>& p) {
     if (!UserManager::session.active) { std::cout << "Error [copy]: No sesion.\n"; return; }
     if (!p.count("path") || !p.count("destino")) { std::cout << "Error [copy]: Faltan parametros.\n"; return; }
-    // Note: Simple file copy for demo. Recursive folder copy requires DFS deep copy.
-    std::string src = p.at("path"), dst = p.at("destino");
-    std::string dp; int ps, pz; DiskManager::getPartitionInfo(UserManager::session.partition_id, dp, ps, pz);
 
-    int sIdx = findInodeByPath(src, dp, ps);
-    if (sIdx == -1) { std::cout << "Error [copy]: Origen no existe.\n"; return; }
+    std::string src = p.at("path");
+    std::string dst = p.at("destino");
+    // Normalizar: quitar slash final excepto si es root
+    while (dst.size() > 1 && dst.back() == '/') dst.pop_back();
 
-    FILE* f = fopen(dp.c_str(),"rb");
+    std::string diskPath; int ps, pz;
+    DiskManager::getPartitionInfo(UserManager::session.partition_id, diskPath, ps, pz);
+
+    int sIdx = findInodeByPath(src, diskPath, ps);
+    if (sIdx == -1) { std::cout << "Error [copy]: Origen '" << src << "' no existe.\n"; return; }
+
+    FILE* f = fopen(diskPath.c_str(), "rb");
     Superblock sb; fseek(f, ps, SEEK_SET); fread(&sb, sizeof(Superblock), 1, f);
-    Inode in; fseek(f, sb.s_inode_start + sIdx*sizeof(Inode), SEEK_SET); fread(&in, sizeof(Inode), 1, f);
+    Inode srcIn; fseek(f, sb.s_inode_start + sIdx*sizeof(Inode), SEEK_SET); fread(&srcIn, sizeof(Inode), 1, f);
     fclose(f);
 
-    if (in.i_type == '1') {
-        std::string cnt = readFileContent(sIdx, dp, ps);
-        auto parts = splitPath(dst);
-        std::string dp_dir = "/";
-        for (size_t i=0; i<parts.size()-1; i++) dp_dir += parts[i] + "/";
-        int dpIdx = findInodeByPath(dp_dir, dp, ps);
-        if (dpIdx == -1) { std::cout << "Error [copy]: Destino dir no existe.\n"; return; }
-        // Registrar en journal ANTES de crear la copia en disco
-        FileSystem::writeJournalEntry(dp, ps, "copy", src.c_str(), dst.c_str());
-        createEntryInDir(dpIdx, parts.back(), dp, ps, true);
-        int dIdx = findInodeByPath(dst, dp, ps);
-        writeFileContent(dIdx, cnt, dp, ps);
-        std::cout << "Exito [copy]: Copiado a '" << dst << "'.\n";
-    } else {
-        std::cout << "Error [copy]: Solo se soporta copia de archivos en esta simulacion.\n";
+    if (srcIn.i_type != '1') {
+        std::cout << "Error [copy]: Solo se soporta copia de archivos regulares.\n"; return;
     }
+
+    // ── RESOLUCION DE DESTINO ──────────────────────────────────────────────────
+    // Si -destino apunta a un directorio existente, el archivo va DENTRO del directorio
+    // con el nombre original del origen. Solo si es una ruta nueva se usa el ultimo
+    // componente de -destino como nombre del archivo.
+    int dstExistIdx = findInodeByPath(dst, diskPath, ps);
+    if (dstExistIdx != -1) {
+        FILE* fc = fopen(diskPath.c_str(), "rb");
+        Superblock sbc; fseek(fc, ps, SEEK_SET); fread(&sbc, sizeof(Superblock), 1, fc);
+        Inode dstIn; fseek(fc, sbc.s_inode_start + dstExistIdx*sizeof(Inode), SEEK_SET); fread(&dstIn, sizeof(Inode), 1, fc);
+        fclose(fc);
+        if (dstIn.i_type == '0') {
+            // Es directorio: construir ruta completa = destino/filename_del_origen
+            std::string filename = splitPath(src).back();
+            dst = (dst == "/" ? "/" + filename : dst + "/" + filename);
+        } else {
+            std::cout << "Error [copy]: El destino '" << dst << "' ya existe como archivo.\n"; return;
+        }
+    }
+
+    // Verificar que el archivo destino no exista ya
+    if (findInodeByPath(dst, diskPath, ps) != -1) {
+        std::cout << "Error [copy]: '" << dst << "' ya existe.\n"; return;
+    }
+
+    // Resolver directorio padre del destino
+    auto parts = splitPath(dst);
+    if (parts.empty()) { std::cout << "Error [copy]: Ruta destino invalida.\n"; return; }
+    std::string parentDir = "/";
+    for (size_t i = 0; i < parts.size() - 1; i++) parentDir += parts[i] + "/";
+    int parentIdx = findInodeByPath(parentDir, diskPath, ps);
+    if (parentIdx == -1) { std::cout << "Error [copy]: Directorio destino '" << parentDir << "' no existe.\n"; return; }
+
+    std::string cnt = readFileContent(sIdx, diskPath, ps);
+
+    // Registrar en journal ANTES de crear la entrada en disco
+    FileSystem::writeJournalEntry(diskPath, ps, "copy", src.c_str(), dst.c_str());
+    createEntryInDir(parentIdx, parts.back(), diskPath, ps, true);
+    int newIdx = findInodeByPath(dst, diskPath, ps);
+    if (newIdx != -1 && !cnt.empty()) writeFileContent(newIdx, cnt, diskPath, ps);
+    std::cout << "Exito [copy]: '" << src << "' copiado a '" << dst << "'.\n";
 }
 
 void FileManager::move(const std::map<std::string,std::string>& p) {
     if (!UserManager::session.active) { std::cout << "Error [move]: No sesion.\n"; return; }
     if (!p.count("path") || !p.count("destino")) { std::cout << "Error [move]: Faltan parametros.\n"; return; }
-    std::string src = p.at("path"), dst = p.at("destino");
-    std::string dp; int ps, pz; DiskManager::getPartitionInfo(UserManager::session.partition_id, dp, ps, pz);
 
-    int sIdx = findInodeByPath(src, dp, ps);
-    if (sIdx == -1) { std::cout << "Error [move]: Origen no existe.\n"; return; }
-    int dIdx = findInodeByPath(dst, dp, ps);
-    if (dIdx == -1) { std::cout << "Error [move]: Destino (carpeta) no existe.\n"; return; }
+    std::string src = p.at("path");
+    std::string dst = p.at("destino");
+    // Normalizar: quitar slash final excepto si es root
+    while (dst.size() > 1 && dst.back() == '/') dst.pop_back();
 
-    auto parts = splitPath(src);
+    std::string diskPath; int ps, pz;
+    DiskManager::getPartitionInfo(UserManager::session.partition_id, diskPath, ps, pz);
+
+    int sIdx = findInodeByPath(src, diskPath, ps);
+    if (sIdx == -1) { std::cout << "Error [move]: Origen '" << src << "' no existe.\n"; return; }
+
+    // ── RESOLUCION DE DESTINO ──────────────────────────────────────────────────
+    // Si -destino es un directorio existente, mover el archivo DENTRO de el
+    // manteniendo el nombre original. Si es una nueva ruta, renombrar al moverlo.
+    int dstExistIdx = findInodeByPath(dst, diskPath, ps);
+    if (dstExistIdx != -1) {
+        FILE* fc = fopen(diskPath.c_str(), "rb");
+        Superblock sbc; fseek(fc, ps, SEEK_SET); fread(&sbc, sizeof(Superblock), 1, fc);
+        Inode dstIn; fseek(fc, sbc.s_inode_start + dstExistIdx*sizeof(Inode), SEEK_SET); fread(&dstIn, sizeof(Inode), 1, fc);
+        fclose(fc);
+        if (dstIn.i_type == '0') {
+            // Es un directorio: mover dentro de el con el nombre original
+            std::string filename = splitPath(src).back();
+            dst = (dst == "/" ? "/" + filename : dst + "/" + filename);
+            // Verificar que no ya exista en el destino
+            if (findInodeByPath(dst, diskPath, ps) != -1) {
+                std::cout << "Error [move]: Ya existe '" << dst << "' en el destino.\n"; return;
+            }
+            dstExistIdx = findInodeByPath(dst, diskPath, ps); // -1, ruta nueva
+        } else {
+            std::cout << "Error [move]: El destino '" << dst << "' ya existe como archivo.\n"; return;
+        }
+    }
+
+    // Resolver directorio padre del destino
+    auto srcParts = splitPath(src);
+    auto dstParts = splitPath(dst);
+    if (dstParts.empty()) { std::cout << "Error [move]: Ruta destino invalida.\n"; return; }
+
+    std::string dstParent = "/";
+    for (size_t i = 0; i < dstParts.size() - 1; i++) dstParent += dstParts[i] + "/";
+    int dstParentIdx = findInodeByPath(dstParent, diskPath, ps);
+    if (dstParentIdx == -1) { std::cout << "Error [move]: Directorio destino '" << dstParent << "' no existe.\n"; return; }
+
     std::string srcParent = "/";
-    for(size_t i=0;i<parts.size()-1;i++) srcParent += parts[i] + "/";
-    int spIdx = findInodeByPath(srcParent, dp, ps);
+    for (size_t i = 0; i < srcParts.size() - 1; i++) srcParent += srcParts[i] + "/";
+    int srcParentIdx = findInodeByPath(srcParent, diskPath, ps);
+    if (srcParentIdx == -1) { std::cout << "Error [move]: Directorio origen corrupto.\n"; return; }
 
-    FILE* f = fopen(dp.c_str(), "rb+");
+    FILE* f = fopen(diskPath.c_str(), "rb+");
     Superblock sb; fseek(f, ps, SEEK_SET); fread(&sb, sizeof(Superblock), 1, f);
 
-    // Remove from source folder
-    Inode pin; fseek(f, sb.s_inode_start + spIdx*sizeof(Inode), SEEK_SET); fread(&pin, sizeof(Inode), 1, f);
-    for (int i=0; i<12; i++) {
-        if (pin.i_block[i] != -1) {
-            FolderBlock fb; fseek(f, sb.s_block_start + pin.i_block[i]*64, SEEK_SET); fread(&fb, sizeof(FolderBlock), 1, f);
-            for (int j=0; j<4; j++) {
-                if (fb.b_content[j].b_inodo == sIdx) {
-                    fb.b_content[j].b_inodo = -1;
-                    memset(fb.b_content[j].b_name, 0, 12);
-                    fseek(f, sb.s_block_start + pin.i_block[i]*64, SEEK_SET); fwrite(&fb, sizeof(FolderBlock), 1, f);
-                    break;
-                }
+    // 1. Eliminar entrada del directorio origen
+    Inode spIn; fseek(f, sb.s_inode_start + srcParentIdx*sizeof(Inode), SEEK_SET); fread(&spIn, sizeof(Inode), 1, f);
+    for (int i = 0; i < 12; i++) {
+        if (spIn.i_block[i] == -1) continue;
+        FolderBlock fb; fseek(f, sb.s_block_start + spIn.i_block[i]*64, SEEK_SET); fread(&fb, sizeof(FolderBlock), 1, f);
+        for (int j = 0; j < 4; j++) {
+            if (fb.b_content[j].b_inodo == sIdx) {
+                fb.b_content[j].b_inodo = -1;
+                memset(fb.b_content[j].b_name, 0, 12);
+                fseek(f, sb.s_block_start + spIn.i_block[i]*64, SEEK_SET); fwrite(&fb, sizeof(FolderBlock), 1, f);
+                goto removed_from_src;
             }
         }
     }
+    removed_from_src:
 
-    // Add to dest folder
-    Inode din; fseek(f, sb.s_inode_start + dIdx*sizeof(Inode), SEEK_SET); fread(&din, sizeof(Inode), 1, f);
+    // 2. Insertar entrada en el directorio destino con el nuevo nombre
+    std::string newName = dstParts.back();
+    Inode dpIn; fseek(f, sb.s_inode_start + dstParentIdx*sizeof(Inode), SEEK_SET); fread(&dpIn, sizeof(Inode), 1, f);
     bool added = false;
-    for (int i=0; i<12 && !added; i++) {
-        if (din.i_block[i] != -1) {
-            FolderBlock fb; fseek(f, sb.s_block_start + din.i_block[i]*64, SEEK_SET); fread(&fb, sizeof(FolderBlock), 1, f);
-            for (int j=0; j<4; j++) {
-                if (fb.b_content[j].b_inodo == -1) {
-                    fb.b_content[j].b_inodo = sIdx;
-                    strncpy(fb.b_content[j].b_name, parts.back().c_str(), 11);
-                    fseek(f, sb.s_block_start + din.i_block[i]*64, SEEK_SET); fwrite(&fb, sizeof(FolderBlock), 1, f);
-                    added = true; break;
-                }
+    for (int i = 0; i < 12 && !added; i++) {
+        if (dpIn.i_block[i] == -1) continue;
+        FolderBlock fb; fseek(f, sb.s_block_start + dpIn.i_block[i]*64, SEEK_SET); fread(&fb, sizeof(FolderBlock), 1, f);
+        for (int j = 0; j < 4; j++) {
+            if (fb.b_content[j].b_inodo == -1) {
+                fb.b_content[j].b_inodo = sIdx;
+                strncpy(fb.b_content[j].b_name, newName.c_str(), 11);
+                fb.b_content[j].b_name[11] = '\0';
+                fseek(f, sb.s_block_start + dpIn.i_block[i]*64, SEEK_SET); fwrite(&fb, sizeof(FolderBlock), 1, f);
+                added = true; break;
             }
         }
     }
-    // Note: allocating new block if folder is full is omitted for brevity.
     fclose(f);
-    // Registrar en journal ANTES de que la operación sea visible externamente
-    FileSystem::writeJournalEntry(dp, ps, "move", src.c_str(), dst.c_str());
-    std::cout << "Exito [move]: Movido a '" << dst << "'.\n";
+
+    if (!added) { std::cout << "Error [move]: Sin espacio en el directorio destino.\n"; return; }
+
+    FileSystem::writeJournalEntry(diskPath, ps, "move", src.c_str(), dst.c_str());
+    std::cout << "Exito [move]: '" << src << "' movido a '" << dst << "'.\n";
 }
 
 bool FileManager::matchWildcard(const std::string& pat, const std::string& str) {
