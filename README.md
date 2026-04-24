@@ -1,4 +1,4 @@
-# Proyecto2 - Manejo e implementación de archivos - 202202331
+# Proyecto2 - 202202331
 
 Sistema de gestión de archivos simulado con soporte para estructuras EXT2 y EXT3. El proyecto integra un núcleo en C++ expuesto mediante una API REST y una interfaz gráfica moderna desarrollada en React.
 
