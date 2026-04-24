@@ -4,13 +4,16 @@ import { Terminal, LogIn, FolderSearch } from 'lucide-react';
 import ConsolePage from './pages/ConsolePage';
 import LoginPage from './pages/LoginPage';
 import ExplorerPage from './pages/ExplorerPage';
+import ReportsPage from './pages/ReportsPage';
+import { BarChart3 } from 'lucide-react';
 
 function Navbar() {
   const location = useLocation();
   const navItems = [
     { path: '/', label: 'Console', icon: Terminal },
     { path: '/login', label: 'Login', icon: LogIn },
-    { path: '/explorer', label: 'Explorer', icon: FolderSearch }
+    { path: '/explorer', label: 'Explorer', icon: FolderSearch },
+    { path: '/reports', label: 'Reports', icon: BarChart3 }
   ];
 
   return (
@@ -45,6 +48,7 @@ function App() {
         <Route path="/" element={<ConsolePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/explorer" element={<ExplorerPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
       </Routes>
     </BrowserRouter>
   );

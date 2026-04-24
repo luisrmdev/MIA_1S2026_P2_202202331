@@ -308,6 +308,27 @@ int main() {
         res.set_content(j.dump(), "application/json");
     });
 
+    svr.Get("/api/reports", [&](const httplib::Request& req, httplib::Response& res) {
+        set_cors(res);
+        std::string dir = "/home/luisrmdev/Documentos/Manejo e implementación de archivos/Laboratorio/Proyecto 2/C++Disk-2.0/reports_output";
+        json list = json::array();
+        if (std::filesystem::exists(dir)) {
+            for (const auto& entry : std::filesystem::directory_iterator(dir)) {
+                if (entry.is_regular_file()) {
+                    json item;
+                    item["name"] = entry.path().filename().string();
+                    item["size"] = std::filesystem::file_size(entry.path());
+                    // item["date"] = entry.last_write_time()... (complex to format in C++17)
+                    list.push_back(item);
+                }
+            }
+        }
+        res.set_content(list.dump(), "application/json");
+    });
+
+    // Servir imágenes de reportes estáticamente
+    svr.set_mount_point("/api/view_report", "/home/luisrmdev/Documentos/Manejo e implementación de archivos/Laboratorio/Proyecto 2/C++Disk-2.0/reports_output");
+
     svr.Get("/api/journaling", [&](const httplib::Request& req, httplib::Response& res) {
         set_cors(res);
         if (!req.has_param("id")) {

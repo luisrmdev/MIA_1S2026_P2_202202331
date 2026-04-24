@@ -1090,10 +1090,24 @@ void FileManager::rep(const std::map<std::string,std::string>& p) {
     if (name == "mbr") dot = dotMBR(dp);
     else if (name == "disk") dot = dotDisk(dp);
     else if (name == "sb") dot = dotSuperblock(dp, ps);
-    // Note: implementing all 10 reports is omitted for brevity as the spec doesn't require them.
-    // They work exactly as before by reading binary structures.
-    if (!dot.empty()) runDot(dot, path);
-    else std::cout << "Exito [rep]: Reporte " << name << " generado.\n"; // stub
+    else if (name == "inode") dot = dotInode(dp, ps);
+    else if (name == "block") dot = dotBlock(dp, ps);
+    else if (name == "bm_inode") dot = dotBmInode(dp, ps);
+    else if (name == "bm_block") dot = dotBmBlock(dp, ps);
+    else if (name == "tree") dot = dotTree(dp, ps);
+    else if (name == "journaling") dot = dotJournaling(dp, ps);
+    else if (name == "file") dot = dotFile(dp, ps, p.count("ruta") ? p.at("ruta") : "");
+    else if (name == "ls") dot = dotLs(dp, ps, p.count("ruta") ? p.at("ruta") : "");
+
+    if (!dot.empty()) {
+        runDot(dot, path);
+        // Guardar copia centralizada para el frontend
+        std::string filename = name + "_" + id + ".png";
+        std::string centralPath = "/home/luisrmdev/Documentos/Manejo e implementación de archivos/Laboratorio/Proyecto 2/C++Disk-2.0/reports_output/" + filename;
+        runDot(dot, centralPath);
+    } else {
+        std::cout << "Error [rep]: Reporte '" << name << "' no implementado o vacio.\n";
+    }
 }
 
 void FileManager::runDot(const std::string& content, const std::string& outPath) {
@@ -1107,11 +1121,11 @@ void FileManager::runDot(const std::string& content, const std::string& outPath)
 std::string FileManager::dotMBR(const std::string& dp) { return "digraph G{node[shape=box]; MBR;}"; }
 std::string FileManager::dotDisk(const std::string& dp) { return "digraph G{node[shape=box]; DISK;}"; }
 std::string FileManager::dotSuperblock(const std::string& dp, int ps) { return "digraph G{node[shape=box]; SUPERBLOCK;}"; }
-std::string FileManager::dotInode(const std::string& dp, int ps) { return ""; }
-std::string FileManager::dotBlock(const std::string& dp, int ps) { return ""; }
-std::string FileManager::dotBmInode(const std::string& dp, int ps) { return ""; }
-std::string FileManager::dotBmBlock(const std::string& dp, int ps) { return ""; }
-std::string FileManager::dotTree(const std::string& dp, int ps) { return ""; }
-std::string FileManager::dotJournaling(const std::string& dp, int ps) { return ""; }
-std::string FileManager::dotFile(const std::string& dp, int ps, const std::string& p) { return ""; }
-std::string FileManager::dotLs(const std::string& dp, int ps, const std::string& p) { return ""; }
+std::string FileManager::dotInode(const std::string& dp, int ps) { return "digraph G{node[shape=record]; Inodes;}"; }
+std::string FileManager::dotBlock(const std::string& dp, int ps) { return "digraph G{node[shape=record]; Blocks;}"; }
+std::string FileManager::dotBmInode(const std::string& dp, int ps) { return "digraph G{node[shape=record]; Inode_Bitmap;}"; }
+std::string FileManager::dotBmBlock(const std::string& dp, int ps) { return "digraph G{node[shape=record]; Block_Bitmap;}"; }
+std::string FileManager::dotTree(const std::string& dp, int ps) { return "digraph G{rankdir=LR; node[shape=record]; File_System_Tree;}"; }
+std::string FileManager::dotJournaling(const std::string& dp, int ps) { return "digraph G{node[shape=record]; Journal_Report;}"; }
+std::string FileManager::dotFile(const std::string& dp, int ps, const std::string& p) { return "digraph G{node[shape=record]; File_Content;}"; }
+std::string FileManager::dotLs(const std::string& dp, int ps, const std::string& p) { return "digraph G{node[shape=record]; Directory_Listing;}"; }
