@@ -6,13 +6,13 @@ Es una herramienta web para la gestión y visualización de sistemas de archivos
 
 ## Interfaz de Usuario
 
-### 1. Terminal (Página Principal)
+### 1. Terminal
 
 La terminal permite ejecutar comandos de administración de discos y archivos.
 
-- Escriba el comando en el prompt inferior y presione **Enter** o el botón de enviar.
-- Use el botón **Script** para cargar y ejecutar archivos `.mia`.
-- El botón **Limpiar** vacía la salida de la consola.
+- Escriba el comando en el prompt inferior y presione Enter o el botón de enviar.
+- Use el botón Script para cargar y ejecutar archivos `.mia`.
+- El botón Limpiar vacía la salida de la consola.
 
 ### 2. Inicio de Sesión
 
@@ -27,14 +27,14 @@ Permite la visualización jerárquica de la partición activa.
 
 - **Navegación**: Haga clic en las carpetas para entrar en ellas. Use el botón de nivel superior para regresar.
 - **Visualización**: Al hacer clic en un archivo, se mostrará su contenido en un panel lateral o modal.
-- **Bitácora (Journaling)**: Si la partición es EXT3, puede consultar el historial de operaciones en la pestaña correspondiente.
+- **Journaling**: Si la partición es EXT3, puede consultar el historial de operaciones en la pestaña correspondiente.
 
 ### 4. Reportes
 
 Generación de representaciones visuales del sistema:
 
 - Seleccione el tipo de reporte deseado.
-- El sistema generará una imagen (PNG) que muestra la estructura interna (MBR, Inodos, Bloques, etc.).
+- El sistema generará una imagen (PNG) que muestra la estructura interna.
 - Use el botón **Refrescar** para actualizar la lista de reportes generados.
 
 ## Flujo de Trabajo Recomendado
