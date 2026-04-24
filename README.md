@@ -17,6 +17,11 @@ graph LR
 - **Backend**: Servidor C++ ejecutándose en una instancia EC2 (Ubuntu).
 - **Comunicación**: Peticiones HTTP/JSON via puerto 8080.
 
+## Despliegue en la Nube
+
+- **Frontend (S3)**: http://mia-proyecto2-frontend-202202331.s3-website-us-east-1.amazonaws.com
+- **Backend (EC2)**: http://54.166.56.124:8080
+
 ## Características Principales
 
 - **Simulación de Discos**: Creación, particionamiento (Primarias, Extendidas, Lógicas) y formateo de discos virtuales.
