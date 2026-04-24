@@ -12,13 +12,12 @@
 
 using json = nlohmann::json;
 
-// ─── Static storage ──────────────────────────────────────────────────────────
+// --- Storage ---
 std::vector<MountedDisk> DiskManager::mounted_disks;
 
-// Archivo donde se persiste el estado de montaje entre reinicios del servidor
 static const std::string MOUNT_STATE_FILE = "/tmp/diskfs_mount_state.json";
 
-// ─── canonicalizePath ─────────────────────────────────────────────────────────
+// --- canonicalizePath ---
 std::string DiskManager::canonicalizePath(const std::string& path) {
     if (path.empty()) return path;
     std::string p = path;
@@ -40,7 +39,7 @@ std::string DiskManager::canonicalizePath(const std::string& path) {
     return p;
 }
 
-// ─── saveMountState ───────────────────────────────────────────────────────────
+// --- saveMountState ---
 void DiskManager::saveMountState() {
     json root = json::array();
     for (const auto& disk : mounted_disks) {
@@ -66,7 +65,7 @@ void DiskManager::saveMountState() {
     if (ofs.is_open()) { ofs << root.dump(2); ofs.close(); }
 }
 
-// ─── loadMountState ───────────────────────────────────────────────────────────
+// --- loadMountState ---
 void DiskManager::loadMountState() {
     std::ifstream ifs(MOUNT_STATE_FILE);
     if (!ifs.is_open()) return;
@@ -78,7 +77,7 @@ void DiskManager::loadMountState() {
             disk.path   = jdisk.value("path", "");
             std::string l = jdisk.value("letter", "A");
             disk.letter = l.empty() ? 'A' : l[0];
-            if (!std::filesystem::exists(disk.path)) continue; // disco borrado
+            if (!std::filesystem::exists(disk.path)) continue;
             for (const auto& jp : jdisk["partitions"]) {
                 MountedPartition mp;
                 std::string st = jp.value("status", "0");
@@ -102,7 +101,7 @@ void DiskManager::loadMountState() {
 }
 
 
-// ─── Private helpers ─────────────────────────────────────────────────────────
+// --- Private helpers ---
 char DiskManager::nextDiskLetter() {
     char letter = 'A';
     for (const auto& d : mounted_disks)
@@ -128,7 +127,7 @@ static char parseFit(const std::string& fit) {
     return 'W';
 }
 
-// ─── Active partitions sorted by start offset ─────────────────────────────
+// --- activeSorted ---
 static std::vector<Partition*> activeSorted(Partition ptrs[4]) {
     std::vector<Partition*> v;
     for (int i = 0; i < 4; i++)
@@ -165,7 +164,7 @@ static int chooseGap(const std::vector<Gap>& gaps, int needed, char fit) {
     return best;
 }
 
-// ─── mkdisk ──────────────────────────────────────────────────────────────────
+// --- mkdisk ---
 void DiskManager::mkdisk(const std::map<std::string,std::string>& p) {
     if (!p.count("size") || !p.count("path")) {
         std::cout << "Error [mkdisk]: -size y -path son obligatorios.\n";
@@ -226,7 +225,7 @@ void DiskManager::mkdisk(const std::map<std::string,std::string>& p) {
     std::cout << "Exito [mkdisk]: Disco de " << bytes << " bytes creado en " << path << ".\n";
 }
 
-// ─── rmdisk ──────────────────────────────────────────────────────────────────
+// --- rmdisk ---
 void DiskManager::rmdisk(const std::map<std::string,std::string>& p) {
     if (!p.count("path")) { std::cout << "Error [rmdisk]: -path obligatorio.\n"; return; }
     std::string path = canonicalizePath(p.at("path"));
@@ -524,7 +523,7 @@ void DiskManager::fdisk(const std::map<std::string,std::string>& p) {
     }
 }
 
-// ─── mount ───────────────────────────────────────────────────────────────────
+// --- mount ---
 void DiskManager::mount(const std::map<std::string,std::string>& p) {
     if (!p.count("path") || !p.count("name")) {
         std::cout << "Error [mount]: -path y -name obligatorios.\n"; return;
@@ -626,7 +625,7 @@ void DiskManager::mount(const std::map<std::string,std::string>& p) {
     std::cout << "Exito [mount]: Particion '" << name << "' montada con ID " << id << ".\n";
 }
 
-// ─── unmount ─────────────────────────────────────────────────────────────────
+// --- unmount ---
 void DiskManager::unmount(const std::map<std::string,std::string>& p) {
     if (!p.count("id")) { std::cout << "Error [unmount]: -id obligatorio.\n"; return; }
     std::string id = p.at("id");
@@ -641,7 +640,7 @@ void DiskManager::unmount(const std::map<std::string,std::string>& p) {
     std::cout << "Error [unmount]: ID " << id << " no encontrado.\n";
 }
 
-// ─── mounted ─────────────────────────────────────────────────────────────────
+// --- mounted ---
 void DiskManager::mounted() {
     std::cout << "=== Particiones Montadas ===\n";
     bool any = false;
@@ -655,7 +654,7 @@ void DiskManager::mounted() {
     if (!any) std::cout << "(ninguna)\n";
 }
 
-// ─── getPartitionInfo ─────────────────────────────────────────────────────────
+// --- getPartitionInfo ---
 bool DiskManager::getPartitionInfo(const std::string& id,
                                    std::string& outDiskPath,
                                    int& outStart, int& outSize) {

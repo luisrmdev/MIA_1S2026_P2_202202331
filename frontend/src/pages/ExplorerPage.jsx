@@ -63,7 +63,7 @@ function JournalingTable({ partId }) {
 
   if (loading) return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '300px', color: 'var(--text-secondary)' }}>
-      Cargando bitácora…
+      Cargando...
     </div>
   );
 
@@ -71,8 +71,7 @@ function JournalingTable({ partId }) {
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '300px', gap: '15px' }}>
       <AlertTriangle size={52} color="#f59e0b" />
       <p style={{ color: '#fde68a', fontSize: '16px', textAlign: 'center', maxWidth: '380px' }}>
-        <strong>El Journaling es exclusivo del sistema de archivos EXT3.</strong><br />
-        La partición <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px' }}>{partId}</code> no está formateada en EXT3.
+        <strong>Partición no es EXT3</strong>
       </p>
     </div>
   );
@@ -87,7 +86,7 @@ function JournalingTable({ partId }) {
   if (entries.length === 0) return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '300px', gap: '12px', color: 'var(--text-secondary)' }}>
       <BookOpen size={48} style={{ opacity: 0.4 }} />
-      <p>La bitácora está vacía. Ejecuta comandos de modificación en EXT3.</p>
+      <p>Sin entradas.</p>
     </div>
   );
 
@@ -172,10 +171,7 @@ export default function ExplorerPage() {
       setItems(res.data);
       setCurrentPath(path);
     } catch (err) {
-      if (err.response?.status === 404)
-        setError('Disco eliminado o inaccesible. Tu sesión es inválida. Regresa a la consola o inicia sesión nuevamente.');
-      else
-        setError('Error al cargar el directorio. Puede estar corrupto o faltante.');
+        setError('Error al cargar directorio.');
     }
     setLoading(false);
   };

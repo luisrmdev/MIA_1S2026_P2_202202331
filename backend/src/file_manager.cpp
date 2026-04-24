@@ -10,9 +10,7 @@
 #include <algorithm>
 #include <functional>
 
-// ════════════════════════════════════════════════════════════════════════════
-// LOW-LEVEL HELPERS
-// ════════════════════════════════════════════════════════════════════════════
+// --- HELPERS ---
 
 std::vector<std::string> FileManager::splitPath(const std::string& path) {
     std::vector<std::string> parts;
@@ -140,9 +138,7 @@ bool FileManager::hasPermission(const Inode& inode, char perm) {
     return (o & need) != 0;
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// FILE CONTENT I/O
-// ════════════════════════════════════════════════════════════════════════════
+// --- FILE I/O ---
 
 void FileManager::readIndirect(FILE* f, int ptrIdx, int bStart, std::string& out, int& rem) {
     if (ptrIdx == -1 || rem <= 0) return;
@@ -288,9 +284,7 @@ void FileManager::writeFileContent(int inodeIdx, const std::string& content,
     fwrite(&inode, sizeof(Inode), 1, f); fclose(f);
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// DIRECTORY MANIPULATION
-// ════════════════════════════════════════════════════════════════════════════
+// --- DIRECTORY ---
 
 void FileManager::createEntryInDir(int parentIdx, const std::string& name,
                                     const std::string& diskPath, int partStart, bool isFile) {
@@ -385,9 +379,7 @@ void FileManager::createParentDirs(const std::string& path,
     }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// CORE COMMANDS
-// ════════════════════════════════════════════════════════════════════════════
+// --- COMMANDS ---
 
 void FileManager::mkdir(const std::map<std::string,std::string>& p) {
     if (!UserManager::session.active) { std::cout << "Error [mkdir]: No hay sesion activa.\n"; return; }
@@ -485,9 +477,7 @@ std::string FileManager::cat(const std::map<std::string,std::string>& p) {
     return out;
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// NEW P2 COMMANDS
-// ════════════════════════════════════════════════════════════════════════════
+// --- P2 COMMANDS ---
 
 void FileManager::removeInode(int inodeIdx, const std::string& diskPath, int partStart) {
     FILE* f = fopen(diskPath.c_str(), "rb+");
@@ -523,9 +513,6 @@ void FileManager::removeInode(int inodeIdx, const std::string& diskPath, int par
         if (bIdx < sb.s_first_blo) sb.s_first_blo = bIdx;
     };
     for (int i=0; i<12; i++) freeB(in.i_block[i]);
-    // NOTE: For brevity, indirect block tree freeing is omitted in this simulation
-    // since mkfs easily resets everything, but real EXT3 would walk indirects here.
-
     // Free inode
     fseek(f, sb.s_bm_inode_start + inodeIdx, SEEK_SET);
     fwrite(&zero, 1, 1, f);
@@ -644,7 +631,7 @@ void FileManager::copy(const std::map<std::string,std::string>& p) {
         std::cout << "Error [copy]: Solo se soporta copia de archivos regulares.\n"; return;
     }
 
-    // ── RESOLUCION DE DESTINO ──────────────────────────────────────────────────
+    // RESOLUCION DESTINO
     // Si -destino apunta a un directorio existente, el archivo va DENTRO del directorio
     // con el nombre original del origen. Solo si es una ruta nueva se usa el ultimo
     // componente de -destino como nombre del archivo.
@@ -701,7 +688,7 @@ void FileManager::move(const std::map<std::string,std::string>& p) {
     int sIdx = findInodeByPath(src, diskPath, ps);
     if (sIdx == -1) { std::cout << "Error [move]: Origen '" << src << "' no existe.\n"; return; }
 
-    // ── RESOLUCION DE DESTINO ──────────────────────────────────────────────────
+    // RESOLUCION DESTINO
     // Si -destino es un directorio existente, mover el archivo DENTRO de el
     // manteniendo el nombre original. Si es una nueva ruta, renombrar al moverlo.
     int dstExistIdx = findInodeByPath(dst, diskPath, ps);
@@ -961,9 +948,7 @@ void FileManager::journaling(const std::map<std::string,std::string>& p) {
     }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// API HELPERS FOR FRONTEND
-// ════════════════════════════════════════════════════════════════════════════
+// --- FRONTEND HELPERS ---
 
 json FileManager::getJournalingJson(const std::string& id) {
     json result = json::array();
@@ -1076,9 +1061,7 @@ std::string FileManager::readFile(const std::string& dp, int ps, const std::stri
     return readFileContent(idx, dp, ps);
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// GRAPHVIZ REPORTS (Carried over)
-// ════════════════════════════════════════════════════════════════════════════
+// --- REPORTS ---
 
 void FileManager::rep(const std::map<std::string,std::string>& p) {
     if (!p.count("path") || !p.count("name") || !p.count("id")) { std::cout << "Error [rep]: Faltan parametros.\n"; return; }

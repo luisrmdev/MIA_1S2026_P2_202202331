@@ -3,7 +3,7 @@ import { Terminal as TerminalIcon, Send, FileText, Trash2 } from 'lucide-react';
 import api from '../api';
 
 const STORAGE_KEY = 'console_output';
-const INITIAL_MSG  = 'C++Disk-2.0 Terminal Ready. Type your commands...\n';
+const INITIAL_MSG  = 'Terminal.\n';
 
 export default function ConsolePage() {
   const [output, setOutput] = useState(() => localStorage.getItem(STORAGE_KEY) ?? INITIAL_MSG);
@@ -11,7 +11,6 @@ export default function ConsolePage() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
 
-  // Persist output whenever it changes
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, output);
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -49,7 +48,7 @@ export default function ConsolePage() {
     const reader = new FileReader();
     reader.onload = (evt) => {
       executeCommand(evt.target.result);
-      e.target.value = null; // reset
+      e.target.value = null;
     };
     reader.readAsText(file);
   };
@@ -59,15 +58,15 @@ export default function ConsolePage() {
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
         <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '1.5rem', fontWeight: 600 }}>
-          <TerminalIcon color="var(--accent)" /> Console Subsystem
+          Terminal
         </h2>
         <div style={{ display: 'flex', gap: '10px' }}>
           <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
-            <FileText size={18} /> Run Script
+            <FileText size={18} /> Script
             <input type="file" style={{ display: 'none' }} accept=".mia,.txt" onChange={handleFileUpload} />
           </label>
-          <button className="btn btn-outline" onClick={clearConsole} title="Limpiar consola">
-            <Trash2 size={18} /> Clear
+          <button className="btn btn-outline" onClick={clearConsole}>
+            <Trash2 size={18} /> Limpiar
           </button>
         </div>
       </div>
@@ -90,7 +89,7 @@ export default function ConsolePage() {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Enter command..."
+            placeholder="Comando..."
             disabled={loading}
             autoFocus
           />

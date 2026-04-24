@@ -43,8 +43,7 @@ void processScript(const std::string& script) {
 
         std::cout << "\n> " << line << "\n";
         try {
-            // login y logout SOLO se permiten desde los endpoints REST dedicados.
-            // Si alguien los envía por la terminal, se rechaza para evitar duplicación de estado.
+            // solo por API
             if      (cmd.name == "login" || cmd.name == "logout") {
                 std::cout << "Error: '" << cmd.name << "' solo se puede ejecutar desde el formulario web.\n";
             }
@@ -83,9 +82,6 @@ void processScript(const std::string& script) {
 int main() {
     httplib::Server svr;
 
-    // Restaurar estado de montaje desde el archivo de persistencia.
-    // Esto garantiza que si el servidor se reinicia accidentalmente,
-    // las particiones previamente montadas estarán disponibles de inmediato.
     DiskManager::loadMountState();
 
     auto set_cors = [&](httplib::Response& res) {
@@ -119,7 +115,7 @@ int main() {
         res.set_content(j_res.dump(), "application/json");
     });
 
-    // ── POST /api/login — Único punto de entrada de autenticación ────────────
+    // LOGIN
     svr.Post("/api/login", [&](const httplib::Request& req, httplib::Response& res) {
         set_cors(res);
         json j_res;
@@ -169,7 +165,7 @@ int main() {
         res.set_content(j_res.dump(), "application/json");
     });
 
-    // ── POST /api/logout — Destruye la sesión inmediatamente ─────────────────
+    // LOGOUT
     svr.Post("/api/logout", [&](const httplib::Request&, httplib::Response& res) {
         set_cors(res);
         json j_res;
@@ -185,7 +181,7 @@ int main() {
         res.set_content(j_res.dump(), "application/json");
     });
 
-    // ── GET /api/session — Estado de sesión actual ───────────────────────────
+    // SESSION
     svr.Get("/api/session", [&](const httplib::Request&, httplib::Response& res) {
         set_cors(res);
         json j;
@@ -362,9 +358,7 @@ int main() {
         res.set_content(entries.dump(), "application/json");
     });
 
-    std::cout << "========================================\n";
-    std::cout << "    C++Disk-2.0 REST API (Port 8080)    \n";
-    std::cout << "========================================\n";
+    std::cout << "SERVER READY on 8080\n";
 
     if (!svr.listen("0.0.0.0", 8080)) {
         std::cerr << "Error: Cannot listen on 8080.\n";

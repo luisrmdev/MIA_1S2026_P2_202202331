@@ -27,10 +27,7 @@ const ReportsPage = () => {
     <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '2rem', color: 'var(--text-primary)' }}>Visualizador de Reportes</h1>
-          <p style={{ color: 'var(--text-secondary)', marginTop: '5px' }}>
-            Reportes Graphviz generados por el sistema (MBR, Inodos, Bloques, etc.)
-          </p>
+          <h1 style={{ margin: 0, fontSize: '2rem', color: 'var(--text-primary)' }}>Reportes</h1>
         </div>
         <button 
           onClick={fetchReports}
@@ -66,10 +63,7 @@ const ReportsPage = () => {
           border: '2px dashed var(--border-color)'
         }}>
           <FileText size={64} color="var(--text-secondary)" style={{ opacity: 0.5 }} />
-          <h3 style={{ marginTop: '20px', color: 'var(--text-secondary)' }}>No hay reportes generados aún</h3>
-          <p style={{ maxWidth: '400px', margin: '10px auto', color: 'var(--text-secondary)', opacity: 0.8 }}>
-            Ejecuta el comando <code>rep</code> en la consola para generar visualizaciones del sistema de archivos.
-          </p>
+          <h3 style={{ marginTop: '20px', color: 'var(--text-secondary)' }}>Sin reportes</h3>
         </div>
       ) : (
         <div style={{ 

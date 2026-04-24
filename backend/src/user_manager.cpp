@@ -10,7 +10,7 @@
 
 ActiveSession UserManager::session;
 
-// ─── Internal helpers ────────────────────────────────────────────────────────
+// --- HELPERS ---
 static int findUsersInode(FILE* f, const Superblock& sb) {
     Inode rootInode;
     fseek(f, sb.s_inode_start, SEEK_SET);
@@ -107,7 +107,7 @@ void UserManager::writeUsersFile(const std::string& diskPath, int partStart,
     fclose(f);
 }
 
-// ─── Parse helpers ────────────────────────────────────────────────────────────
+// --- PARSE ---
 static std::vector<std::string> splitCSV(const std::string& line) {
     std::vector<std::string> tokens;
     std::stringstream ss(line);
@@ -140,7 +140,7 @@ static int nextId(const std::string& content, char type) {
     return maxId + 1;
 }
 
-// ─── login ───────────────────────────────────────────────────────────────────
+// --- login ---
 void UserManager::login(const std::map<std::string,std::string>& p) {
     if (session.active) {
         std::cout << "Error [login]: Sesion activa (" << session.user << "). Haz logout primero.\n";
@@ -184,14 +184,14 @@ void UserManager::login(const std::map<std::string,std::string>& p) {
     else    std::cout << "Error [login]: Credenciales incorrectas.\n";
 }
 
-// ─── logout ──────────────────────────────────────────────────────────────────
+// --- logout ---
 void UserManager::logout() {
     if (!session.active) { std::cout << "Error [logout]: No hay sesion activa.\n"; return; }
     std::cout << "Exito [logout]: Sesion de '" << session.user << "' cerrada.\n";
     session = ActiveSession();
 }
 
-// ─── mkgrp ───────────────────────────────────────────────────────────────────
+// --- mkgrp ---
 void UserManager::mkgrp(const std::map<std::string,std::string>& p) {
     if (!session.active || session.user != "root") {
         std::cout << "Error [mkgrp]: Solo root puede ejecutar este comando.\n"; return;
@@ -216,7 +216,7 @@ void UserManager::mkgrp(const std::map<std::string,std::string>& p) {
     std::cout << "Exito [mkgrp]: Grupo '" << name << "' creado.\n";
 }
 
-// ─── rmgrp ───────────────────────────────────────────────────────────────────
+// --- rmgrp ---
 void UserManager::rmgrp(const std::map<std::string,std::string>& p) {
     if (!session.active || session.user != "root") {
         std::cout << "Error [rmgrp]: Solo root.\n"; return;
@@ -244,7 +244,7 @@ void UserManager::rmgrp(const std::map<std::string,std::string>& p) {
     std::cout << "Exito [rmgrp]: Grupo '" << name << "' eliminado.\n";
 }
 
-// ─── mkusr ───────────────────────────────────────────────────────────────────
+// --- mkusr ---
 void UserManager::mkusr(const std::map<std::string,std::string>& p) {
     if (!session.active || session.user != "root") {
         std::cout << "Error [mkusr]: Solo root.\n"; return;
@@ -274,7 +274,7 @@ void UserManager::mkusr(const std::map<std::string,std::string>& p) {
     std::cout << "Exito [mkusr]: Usuario '" << user << "' creado.\n";
 }
 
-// ─── rmusr ───────────────────────────────────────────────────────────────────
+// --- rmusr ---
 void UserManager::rmusr(const std::map<std::string,std::string>& p) {
     if (!session.active || session.user != "root") {
         std::cout << "Error [rmusr]: Solo root.\n"; return;
@@ -303,7 +303,7 @@ void UserManager::rmusr(const std::map<std::string,std::string>& p) {
     std::cout << "Exito [rmusr]: Usuario '" << user << "' eliminado.\n";
 }
 
-// ─── chgrp ───────────────────────────────────────────────────────────────────
+// --- chgrp ---
 void UserManager::chgrp(const std::map<std::string,std::string>& p) {
     if (!session.active || session.user != "root") {
         std::cout << "Error [chgrp]: Solo root.\n"; return;

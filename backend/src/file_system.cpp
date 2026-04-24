@@ -6,7 +6,7 @@
 #include <cmath>
 #include <algorithm>
 
-// ─── mkfs ────────────────────────────────────────────────────────────────────
+// --- mkfs ---
 void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
     if (!p.count("id")) {
         std::cout << "Error [mkfs]: -id obligatorio.\n"; return;
@@ -27,7 +27,6 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
         std::cout << "Error [mkfs]: Particion " << id << " no montada.\n"; return;
     }
 
-    // ── Compute n ─────────────────────────────────────────────────────────────
     // EXT2: n = floor((partSize - sizeof(SB)) / (4 + sizeof(Inode) + 3*64))
     // EXT3: n = floor((partSize - sizeof(SB) - sizeof(Journal)) / (4 + sizeof(Inode) + 3*64))
     int denominator = 4 + (int)sizeof(Inode) + 3 * 64;
@@ -39,7 +38,6 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
         std::cout << "Error [mkfs]: Particion demasiado pequena para formatear.\n"; return;
     }
 
-    // ── Build Superblock ──────────────────────────────────────────────────────
     Superblock sb; memset(&sb, 0, sizeof(Superblock));
     sb.s_filesystem_type  = fsType;
     sb.s_inodes_count     = n;
@@ -77,11 +75,9 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
     FILE* f = fopen(diskPath.c_str(), "rb+");
     if (!f) { std::cout << "Error [mkfs]: No se pudo abrir disco.\n"; return; }
 
-    // ── Write Superblock ──────────────────────────────────────────────────────
     fseek(f, sbStart, SEEK_SET);
     fwrite(&sb, sizeof(Superblock), 1, f);
 
-    // ── Write Journal (EXT3) ──────────────────────────────────────────────────
     if (fsType == 3) {
         Journal journal; memset(&journal, 0, sizeof(Journal));
         journal.j_count = 0;
@@ -89,7 +85,6 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
         fwrite(&journal, sizeof(Journal), 1, f);
     }
 
-    // ── Clear bitmaps with '0' ────────────────────────────────────────────────
     auto clearBitmap = [&](int start, int count) {
         char buf[4096]; memset(buf, '0', sizeof(buf));
         fseek(f, start, SEEK_SET);
@@ -103,7 +98,6 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
     clearBitmap(bmInodeStart, n);
     clearBitmap(bmBlockStart, 3 * n);
 
-    // ── Clear inode table ────────────────────────────────────────────────────
     {
         Inode empty; memset(&empty, 0, sizeof(Inode));
         for (int i = 0; i < 15; i++) empty.i_block[i] = -1;
@@ -111,14 +105,12 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
         for (int i = 0; i < n; i++) fwrite(&empty, sizeof(Inode), 1, f);
     }
 
-    // ── Clear block table ────────────────────────────────────────────────────
     {
         char zero[64]; memset(zero, 0, 64);
         fseek(f, blockStart, SEEK_SET);
         for (int i = 0; i < 3 * n; i++) fwrite(zero, 64, 1, f);
     }
 
-    // ── Inode 0: root directory '/' ──────────────────────────────────────────
     Inode inodeRoot; memset(&inodeRoot, 0, sizeof(Inode));
     inodeRoot.i_uid = 1; inodeRoot.i_gid = 1; inodeRoot.i_s = 0;
     inodeRoot.i_atime = inodeRoot.i_ctime = inodeRoot.i_mtime = time(nullptr);
@@ -127,7 +119,6 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
     inodeRoot.i_perm[0]='6'; inodeRoot.i_perm[1]='6'; inodeRoot.i_perm[2]='4';
     inodeRoot.i_block[0] = 0; // block 0
 
-    // ── Block 0: root folder block with '.', '..', 'users.txt' ──────────────
     FolderBlock rootBlock;
     for (int i = 0; i < 4; i++) {
         memset(rootBlock.b_content[i].b_name, 0, 12);
@@ -140,7 +131,6 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
     strncpy(rootBlock.b_content[2].b_name, "users.txt", 11);
     rootBlock.b_content[2].b_inodo = 1;
 
-    // ── Inode 1: /users.txt ──────────────────────────────────────────────────
     std::string usersContent = "1,G,root\n1,U,root,root,123\n";
     Inode inodeUsers; memset(&inodeUsers, 0, sizeof(Inode));
     inodeUsers.i_uid = 1; inodeUsers.i_gid = 1;
@@ -151,11 +141,9 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
     inodeUsers.i_perm[0]='6'; inodeUsers.i_perm[1]='6'; inodeUsers.i_perm[2]='4';
     inodeUsers.i_block[0] = 1; // block 1
 
-    // ── Block 1: users.txt content ───────────────────────────────────────────
     FileBlock usersBlock; memset(usersBlock.b_content, 0, 64);
     strncpy(usersBlock.b_content, usersContent.c_str(), 63);
 
-    // ── Write all structures ──────────────────────────────────────────────────
     // Bitmaps: mark inodes 0,1 and blocks 0,1 as used
     char one = '1';
     fseek(f, bmInodeStart, SEEK_SET); fwrite(&one, 1, 1, f); fwrite(&one, 1, 1, f);
@@ -189,7 +177,7 @@ void FileSystem::mkfs(const std::map<std::string,std::string>& p) {
               << fsType << " (n=" << n << ").\n";
 }
 
-// ─── writeJournalEntry ───────────────────────────────────────────────────────
+// --- writeJournalEntry ---
 void FileSystem::writeJournalEntry(const std::string& diskPath, int partStart,
                                    const char* operation,
                                    const char* path,

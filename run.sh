@@ -3,9 +3,7 @@
 # Detect current directory
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-echo "======================================="
-echo "    Starting C++Disk-2.0 System        "
-echo "======================================="
+echo "Starting system..."
 
 # Step 1: Start Backend
 echo "[1/2] Starting C++ Backend REST API on port 8080..."
@@ -24,19 +22,12 @@ if [ ! -f "diskfs" ]; then
     fi
 fi
 
-# ─── SINGLETON GUARD ──────────────────────────────────────────────────────────
-# httplib usa SO_REUSEPORT, lo que permite múltiples procesos en el mismo
-# puerto 8080. El kernel distribuye los requests entre ellos (round-robin),
-# causando que mount y mkfs lleguen a instancias distintas con RAM aislada.
-# SOLUCIÓN: matar TODOS los procesos diskfs existentes antes de arrancar uno nuevo.
+# Clean existing
 EXISTING=$(pgrep -f '\./diskfs' 2>/dev/null)
 if [ -n "$EXISTING" ]; then
-    echo "ADVERTENCIA: Se detectaron instancias previas de diskfs ($EXISTING). Terminándolas..."
     kill -9 $EXISTING 2>/dev/null
     sleep 0.5
-    echo "Instancias previas terminadas."
 fi
-# ─────────────────────────────────────────────────────────────────────────────
 
 # Run backend as THE ONLY instance
 ./diskfs &
@@ -57,7 +48,7 @@ if [ ! -d "node_modules" ]; then
 fi
 
 # Run frontend in foreground (so the user sees the terminal output)
-echo "Frontend server is starting... (Press Ctrl+C to stop both servers)"
+echo "Starting..."
 npm run dev &
 FRONTEND_PID=$!
 
