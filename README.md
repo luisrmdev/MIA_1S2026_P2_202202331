@@ -45,5 +45,3 @@ cd frontend
 npm install
 npm run dev
 ```
-
-Para instrucciones detalladas de despliegue en la nube, consulte el [Manual Técnico](./TECHNICAL_MANUAL.md).
