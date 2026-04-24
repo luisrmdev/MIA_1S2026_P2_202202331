@@ -2,7 +2,7 @@
 
 ## Introducción
 
-ExtreamFS es una herramienta web para la gestión y visualización de sistemas de archivos simulados. Permite a los usuarios interactuar con discos virtuales mediante una terminal y explorar su contenido de forma gráfica.
+Es una herramienta web para la gestión y visualización de sistemas de archivos simulados. Permite a los usuarios interactuar con discos virtuales mediante una terminal y explorar su contenido de forma gráfica.
 
 ## Interfaz de Usuario
 
