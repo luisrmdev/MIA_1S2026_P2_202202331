@@ -49,11 +49,11 @@ _Se multiplica por 3 el bitmap de bloques y los bloques debido a la reserva de e
 
 ### Superbloque
 
-Contiene los metadatos globales de la partición: conteo de estructuras, espacio libre, fecha de montaje y punteros a las áreas críticas (bitmaps, tabla de inodos y bloques).
+Contiene los metadatos globales de la partición: conteo de estructuras, espacio libre, fecha de montaje y punteros a las áreas críticas.
 
-### Journaling (Bitácora)
+### Journaling
 
-Estructura específica de EXT3 que almacena hasta 50 registros de operaciones (`Information`). Cada registro detalla:
+Estructura específica de EXT3 que almacena hasta 50 registros de operaciones. Cada registro detalla:
 
 - **Operación**: Tipo de comando ejecutado (mkdir, mkfile, etc.).
 - **Ruta**: Ubicación del objeto afectado.
