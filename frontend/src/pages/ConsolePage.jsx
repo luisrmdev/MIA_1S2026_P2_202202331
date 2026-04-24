@@ -2,11 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
 import api from '../api';
 
-const STORAGE_KEY = 'console_output';
+const STORAGE_KEY = 'console_output_v2'; // Changed key to force reset
 const INITIAL_MSG  = 'Consola lista.\n';
 
 export default function ConsolePage() {
-  const [output, setOutput] = useState(() => localStorage.getItem(STORAGE_KEY) ?? INITIAL_MSG);
+  const [output, setOutput] = useState(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored || stored.includes('C++Disk-2.0')) return INITIAL_MSG;
+    return stored;
+  });
+  
   const [input, setInput]   = useState('');
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
@@ -53,12 +58,19 @@ export default function ConsolePage() {
     reader.readAsText(file);
   };
 
-  const buttonBaseStyle = {
-    padding: '8px 24px',
+  const btnStyle = {
+    width: '120px',
+    height: '40px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     fontSize: '14px',
-    minWidth: '100px',
-    textAlign: 'center',
-    cursor: 'pointer'
+    cursor: 'pointer',
+    border: '1px solid var(--border-color)',
+    borderRadius: '8px',
+    background: 'var(--bg-secondary)',
+    color: 'var(--text-primary)',
+    transition: 'all 0.2s'
   };
 
   return (
@@ -69,11 +81,11 @@ export default function ConsolePage() {
           Terminal
         </h2>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <label className="btn btn-outline" style={{ ...buttonBaseStyle, display: 'inline-block' }}>
+          <label style={btnStyle}>
             Script
             <input type="file" style={{ display: 'none' }} accept=".mia,.txt" onChange={handleFileUpload} />
           </label>
-          <button className="btn btn-outline" style={buttonBaseStyle} onClick={clearConsole}>
+          <button style={{ ...btnStyle, border: '1px solid var(--border-color)' }} onClick={clearConsole}>
             Limpiar
           </button>
         </div>
@@ -89,7 +101,6 @@ export default function ConsolePage() {
         </div>
 
         <div style={{ padding: '15px', borderTop: '1px solid var(--panel-border)', background: 'rgba(0,0,0,0.3)', display: 'flex', gap: '10px' }}>
-          <span className="terminal-font" style={{ color: 'var(--accent)', alignSelf: 'center', fontSize: '1.2rem' }}>$</span>
           <input 
             type="text"
             className="terminal-font"

@@ -1,2 +1,6 @@
 node_modules
 *.mia
+reports_output/
+diskfs
+build/
+.env

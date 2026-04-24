@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Image, RefreshCw, Download, FileText, ExternalLink } from 'lucide-react';
+import { API_BASE_URL } from '../api';
 
 const ReportsPage = () => {
   const [reports, setReports] = useState([]);
@@ -9,7 +10,7 @@ const ReportsPage = () => {
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8080/api/reports');
+      const response = await fetch(`${API_BASE_URL}/api/reports`);
       const data = await response.json();
       setReports(data);
     } catch (error) {
@@ -95,7 +96,7 @@ const ReportsPage = () => {
                 borderBottom: '1px solid var(--border-color)'
               }}>
                 <img 
-                  src={`http://localhost:8080/api/view_report/${report.name}`} 
+                  src={`${API_BASE_URL}/api/view_report/${report.name}`} 
                   alt={report.name}
                   style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                 />
@@ -113,7 +114,7 @@ const ReportsPage = () => {
                   </span>
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <a 
-                      href={`http://localhost:8080/api/view_report/${report.name}`} 
+                      href={`${API_BASE_URL}/api/view_report/${report.name}`} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
@@ -169,7 +170,7 @@ const ReportsPage = () => {
             </div>
             <div style={{ overflow: 'auto', maxHeight: 'calc(90vh - 100px)' }}>
               <img 
-                src={`http://localhost:8080/api/view_report/${selectedReport.name}`} 
+                src={`${API_BASE_URL}/api/view_report/${selectedReport.name}`} 
                 alt={selectedReport.name}
                 style={{ maxWidth: '100%' }}
               />

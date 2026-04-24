@@ -81,6 +81,9 @@ void processScript(const std::string& script) {
 
 int main() {
     httplib::Server svr;
+    
+    // Asegurar que existe la carpeta de reportes
+    std::filesystem::create_directories("./reports_output");
 
     DiskManager::loadMountState();
 
@@ -306,7 +309,7 @@ int main() {
 
     svr.Get("/api/reports", [&](const httplib::Request& req, httplib::Response& res) {
         set_cors(res);
-        std::string dir = "/home/luisrmdev/Documentos/Manejo e implementación de archivos/Laboratorio/Proyecto 2/C++Disk-2.0/reports_output";
+        std::string dir = "./reports_output";
         json list = json::array();
         if (std::filesystem::exists(dir)) {
             for (const auto& entry : std::filesystem::directory_iterator(dir)) {
@@ -323,7 +326,7 @@ int main() {
     });
 
     // Servir imágenes de reportes estáticamente
-    svr.set_mount_point("/api/view_report", "/home/luisrmdev/Documentos/Manejo e implementación de archivos/Laboratorio/Proyecto 2/C++Disk-2.0/reports_output");
+    svr.set_mount_point("/api/view_report", "./reports_output");
 
     svr.Get("/api/journaling", [&](const httplib::Request& req, httplib::Response& res) {
         set_cors(res);

@@ -1086,7 +1086,7 @@ void FileManager::rep(const std::map<std::string,std::string>& p) {
         runDot(dot, path);
         // Guardar copia centralizada para el frontend
         std::string filename = name + "_" + id + ".png";
-        std::string centralPath = "/home/luisrmdev/Documentos/Manejo e implementación de archivos/Laboratorio/Proyecto 2/C++Disk-2.0/reports_output/" + filename;
+        std::string centralPath = "./reports_output/" + filename;
         runDot(dot, centralPath);
     } else {
         std::cout << "Error [rep]: Reporte '" << name << "' no implementado o vacio.\n";
