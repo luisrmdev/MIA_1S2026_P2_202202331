@@ -228,7 +228,7 @@ export default function ExplorerPage() {
         <div>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px' }}>
             <HardDrive color="var(--accent)" size={28} />
-            Active Session Explorer
+            Explorador de Sesión
           </h2>
           <div style={{ color: 'var(--text-secondary)', marginTop: '5px', fontSize: '14px' }}>
             Partición activa: <strong style={{ color: 'white' }}>{partId}</strong>
@@ -238,11 +238,11 @@ export default function ExplorerPage() {
         <div style={{ display: 'flex', gap: '10px' }}>
           {activeTab === TAB_EXPLORER && (
             <button className="btn btn-outline" onClick={() => loadDirectory(currentPath)}>
-              <RefreshCw size={16} /> Refresh
+              <RefreshCw size={16} /> Refrescar
             </button>
           )}
           <button className="btn" style={{ background: 'var(--error)' }} onClick={handleLogout}>
-            <LogOut size={16} /> Logout
+            <LogOut size={16} /> Salir
           </button>
         </div>
       </div>
@@ -273,7 +273,7 @@ export default function ExplorerPage() {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--accent)', fontWeight: 500 }}>
               <span style={{ cursor: 'pointer', color: currentPath === '/' && !fileContent ? 'white' : 'var(--accent)' }} onClick={() => loadDirectory('/')}>
-                Root (/)
+              Raíz (/)
               </span>
               {currentPath !== '/' && currentPath.split('/').filter(p => p).map((part, i, arr) => (
                 <React.Fragment key={i}>

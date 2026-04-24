@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Terminal as TerminalIcon, Send, FileText, Trash2 } from 'lucide-react';
+import { Send } from 'lucide-react';
 import api from '../api';
 
 const STORAGE_KEY = 'console_output';
-const INITIAL_MSG  = 'Terminal.\n';
+const INITIAL_MSG  = 'Consola lista.\n';
 
 export default function ConsolePage() {
   const [output, setOutput] = useState(() => localStorage.getItem(STORAGE_KEY) ?? INITIAL_MSG);
@@ -53,20 +53,28 @@ export default function ConsolePage() {
     reader.readAsText(file);
   };
 
+  const buttonBaseStyle = {
+    padding: '8px 24px',
+    fontSize: '14px',
+    minWidth: '100px',
+    textAlign: 'center',
+    cursor: 'pointer'
+  };
+
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 20px', height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column' }}>
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-        <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '1.5rem', fontWeight: 600 }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 600 }}>
           Terminal
         </h2>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
-            <FileText size={18} /> Script
+          <label className="btn btn-outline" style={{ ...buttonBaseStyle, display: 'inline-block' }}>
+            Script
             <input type="file" style={{ display: 'none' }} accept=".mia,.txt" onChange={handleFileUpload} />
           </label>
-          <button className="btn btn-outline" onClick={clearConsole}>
-            <Trash2 size={18} /> Limpiar
+          <button className="btn btn-outline" style={buttonBaseStyle} onClick={clearConsole}>
+            Limpiar
           </button>
         </div>
       </div>

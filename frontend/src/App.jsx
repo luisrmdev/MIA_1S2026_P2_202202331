@@ -10,10 +10,10 @@ import { BarChart3 } from 'lucide-react';
 function Navbar() {
   const location = useLocation();
   const navItems = [
-    { path: '/', label: 'Console', icon: Terminal },
+    { path: '/', label: 'Terminal', icon: Terminal },
     { path: '/login', label: 'Login', icon: LogIn },
-    { path: '/explorer', label: 'Explorer', icon: FolderSearch },
-    { path: '/reports', label: 'Reports', icon: BarChart3 }
+    { path: '/explorer', label: 'Explorador', icon: FolderSearch },
+    { path: '/reports', label: 'Reportes', icon: BarChart3 }
   ];
 
   return (
